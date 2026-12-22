@@ -289,7 +289,7 @@ def frame(time):
         diagram(54, "paper", 0, p, t)
         diagram(975, "water", 55 * tilt, p, t)
         caption = ("Red dots mark surface the paper or spray hasn’t reached."
-                   if t < 8.7 else "Paper bridges the valley. A vertical spray has a clear path."
+                   if t < 8.7 else "Here, the bidet reaches over 31.5% more surface than paper."
                    if t < 11 else "Tilt the spray and the near ridge blocks part of the stream."
                    if t < 14 else "At 55°, paper reaches more of this fold than the spray.")
     elif time < 32:

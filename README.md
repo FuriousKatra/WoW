@@ -2,13 +2,13 @@
 
 **A bidet rinse or dry toilet paper after a bowel movement?** We compared how each reaches into a fold, then checked what researchers actually found on the hand doing the wiping.
 
-[![WoW — Water or Wipe? The orange radial fold illustration from the opening scene](media/cover.png)](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)
+[![WoW — Water or Wipe? The orange radial fold illustration from the opening scene](media/cover.png)](https://api.capy.ai/pr-assets/v_WUkeZgPsG2BRJBcRnENLFIivNkh22ju1YCSVCgQsLR4.mp4)
 
 ## Watch the film
 
-**[Play with sound in HD](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)** · [Download MP4](water-or-wipe.mp4?raw=true) · 53 seconds
+**[Play with sound in HD](https://api.capy.ai/pr-assets/v_WUkeZgPsG2BRJBcRnENLFIivNkh22ju1YCSVCgQsLR4.mp4)** · [Download MP4](water-or-wipe.mp4?raw=true) · 53 seconds
 
-[![Silent film: how a bidet and paper reach into folds, the three spray angles and the glove study. Click to play with sound.](media/preview.webp)](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)
+[![Silent film: how a bidet and paper reach into folds, the three spray angles and the glove study. Click to play with sound.](media/preview.webp)](https://api.capy.ai/pr-assets/v_WUkeZgPsG2BRJBcRnENLFIivNkh22ju1YCSVCgQsLR4.mp4)
 
 [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
 
@@ -107,6 +107,8 @@ Hold depth at 0.40 and paper radius at 0.20. The paper reaches about three quart
 | 40° | 81.85% | 75.83% | +6.02 pp |
 | 45° | 65.89% | 75.83% | −9.94 pp |
 | 55° | 51.27% | 75.83% | −24.56 pp |
+
+At 0° the bidet reaches **over 31.5% more surface than paper** in this fold. Using the unrounded scores, the relative gain is `100 × (water / paper − 1) ≈ 31.87%`. The absolute gap is 24.17 percentage points. Both describe reach, not residue removal.
 
 The first tested angle where paper reaches farther is **45°**. That isn't the angle where the shadow first appears. The spray can miss part of the groove and still reach more surface than paper.
 
