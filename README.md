@@ -2,9 +2,15 @@
 
 **A bidet rinse or dry toilet paper after a bowel movement?** We compared how each reaches into a fold, then checked what researchers actually found on the hand doing the wiping.
 
-[![WoW — Water or Wipe? The orange radial fold illustration from the opening scene](media/cover.png)](water-or-wipe.mp4?raw=true)
+[![WoW — Water or Wipe? The orange radial fold illustration from the opening scene](media/cover.png)](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)
 
-**[Watch the 53-second film with sound](water-or-wipe.mp4?raw=true)** · [Animated preview](media/preview.webp) · [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
+## Watch the film
+
+**[Play with sound in HD](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)** · [Download MP4](water-or-wipe.mp4?raw=true) · 53 seconds
+
+[![Silent film: how a bidet and paper reach into folds, the three spray angles and the glove study. Click to play with sound.](media/preview.webp)](https://api.capy.ai/pr-assets/v_jYRmdsO1ZnoiyvAtjFSGhlFcgjFd3EZQLl3jjBtNgb4.mp4)
+
+[Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
 
 ## The verdict
 
