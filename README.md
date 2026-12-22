@@ -2,7 +2,7 @@
 
 **Use water to clean and paper to dry.** After a bowel movement, a gentle bidet rinse followed by patting dry is my pick for everyday cleanliness. Dry toilet paper is a reasonable fallback. Neither method replaces handwashing.
 
-[Watch the 32-second fold simulation (MP4)](water-or-wipe.mp4) · [Inspect all 672 comparisons (CSV)](coverage.csv)
+[Watch the 37-second fold simulation (MP4)](water-or-wipe.mp4) · [Inspect all 672 comparisons (CSV)](coverage.csv)
 
 | Question | Verdict | Why |
 | --- | --- | --- |

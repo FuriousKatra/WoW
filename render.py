@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from model import coverage, np, paper, profile, sweep, water
 
-W, H, FPS, SECONDS = 1920, 1080, 24, 32
+W, H, FPS, SECONDS = 1920, 1080, 24, 37
 BG, PANEL, GRID = "#06121e", "#0c2031", "#18354a"
 FG, DIM, AQUA, GOLD, RED = "#f2f8ff", "#9bb9ce", "#56e6d2", "#ffd28b", "#ff806c"
 BLUE = "#4abaff"
@@ -150,11 +150,63 @@ def grid(t):
         text(a + 543, 835, str(test[:seen].sum()), 64, colors[i] if i < 2 else DIM, "rm", True)
 
 
-def frame(t):
+def opening(im, t):
+    zoom = ease((t - 2.1) / 1.6)
+    bend = ease((t - 3.55) / 1.05)
+    scale = (1 + 7 * zoom) * (1 - .08 * (1 - ease(t / .45)))
+    cx = 960 - 330 * (1 - zoom)
+    cy = 516 + 165 * (scale - 1 + zoom)
+    if t < 2.1:
+        for r in (337, 356):
+            d.ellipse((cx-r, cy-r, cx+r, cy+r), outline=GRID, width=2)
+        text(1085, 343, "Bidet or paper?", 85, FG, bold=True)
+        text(1085, 468, "The skin around the anus", 49)
+        text(1085, 535, "has folds.", 49)
+        text(1085, 665, "Which reaches deeper?", 54, AQUA, bold=True)
+    orange = "#dc7956"
+    r = 107 * scale
+    d.ellipse((cx-r, cy-r, cx+r, cy+r), orange)
+    for j, radius in enumerate([301, 275, 310, 293, 271, 304, 289, 311, 281, 296, 276, 308]):
+        a = -math.pi / 2 + (j + .5) * math.pi / 6
+        def point(u, v):
+            return (cx + scale * (u * math.cos(a) - v * math.sin(a)),
+                    cy + scale * (u * math.sin(a) + v * math.cos(a)))
+        d.polygon([point(52, -37), point(radius-8, -25), point(radius, 15),
+                   point(radius-7, 27), point(52, 37)], orange)
+        d.line([point(68, 0), point(radius-24, 0)], "#f7a47d", max(2, int(3 * scale)))
+    hole = scale * (50 - 9 * math.sin(math.pi * ease(t / 1.4)))
+    d.ellipse((cx-hole, cy-hole, cx+hole, cy+hole), BG, "#ffb793", int(4 * scale))
+    if t > .85:
+        mid = cy - 165 * scale
+        width = 47.5 * scale * ease((t - .85) / .5)
+        if t < 2.1:
+            d.ellipse((cx-72, mid-72, cx+72, mid+72), outline=AQUA, width=3)
+        if bend:
+            im.paste(Image.blend(im, Image.new("RGB", (W, H), BG), bend))
+        curve = [(cx + width * (2*i/300-1),
+                  mid + bend * (304 * math.sin(math.pi*i/300)**2 - 152)) for i in range(301)]
+        d.line(curve, AQUA, 7)
+        for a, b in curve[::300]:
+            d.ellipse((a-11,b-11,a+11,b+11), FG)
+        if bend > .5:
+            for a,b in curve[::10]:
+                d.ellipse((a-6,b-6,a+6,b+6), RED)
+            text(960, 264, "One fold, seen from the side", 54, FG, "mm", True)
+    return "Sphincter and surrounding skin" if t < 2.1 else "Zooming into one fold", (
+        "Those ridges create grooves that a flat wipe can miss." if t < 2.1
+        else "Let’s follow a slice from one ridge to the next.")
+
+
+def frame(time):
     global d
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    if t < 5:
+    t = time - 5
+    if t < 0:
+        heading, caption = opening(im, time)
+        d.rectangle((0, 0, W, 119), BG)
+        d.rectangle((0, 914, W, H), BG)
+    elif t < 5:
         heading = "What happens inside a fold?"
         mesh(t)
         diagram(975, "slice", 0, 0, t)
@@ -174,23 +226,26 @@ def frame(t):
         grid(t - 18)
         caption = "These counts depend on the settings we chose. They are not real-world odds."
     else:
-        heading = "Which would you use?"
+        heading = "Overall winner: bidet, then pat dry"
         mesh(t)
-        text(1022, 237, "Everyday choice", 36, DIM)
-        text(1022, 341, "Rinse gently.", 83, AQUA, bold=True)
-        text(1022, 447, "Pat dry.", 83, GOLD, bold=True)
-        text(1022, 563, "Then wash your hands with soap.", 43, bold=True)
+        text(1022, 237, "Best for everyday cleaning", 39, DIM)
+        text(1022, 341, "Bidet first.", 91, AQUA, bold=True)
+        if t >= 25.5:
+            text(1022, 447, "Pat dry with paper.", 76, GOLD, bold=True)
+        if t >= 26:
+            text(1022, 563, "Then wash your hands with soap.", 43, bold=True)
         d.line((1022, 636, 1840, 636), GRID, 3)
         text(1022, 703, "The model measures direct reach only.", 39)
         text(1022, 767, "It skips runoff, skin motion, friction", 38, DIM)
         text(1022, 820, "and how strongly residue sticks.", 38, DIM)
-        caption = "A practical recommendation, not proof of fewer infections."
+        caption = ("A gentle rinse helps lift residue with less rubbing." if t < 28.5
+                   else "The model alone can’t tell us which routine prevents more infections.")
     text(54, 69, "Water or wipe?", 52, bold=True)
     text(505, 70, heading, 39, FG)
     text(1864, 71, "WoW   /   2D MODEL", 27, AQUA, "rm", True)
     d.line((54, 118, 1865, 118), GRID, 2)
     text(960, 988, caption, 41, FG, "mm", True)
-    d.rectangle((0, 1073, W * t / SECONDS, H), AQUA)
+    d.rectangle((0, 1073, W * time / SECONDS, H), AQUA)
     return im
 
 
@@ -198,19 +253,22 @@ def soundtrack(path):
     rate = 44100
     track = np.zeros(SECONDS * rate)
     rng = np.random.default_rng(12)
-    for i in range(128):
-        start = i * rate // 4
-        u = np.arange(min(rate * 2, len(track) - start)) / rate
-        root = [146.83, 110, 130.81, 98][i // 16 % 4]
-        f = root * [1, 3, 4, 6, 2, 4, 3, 4][i % 8]
-        tone = np.sin(2 * np.pi * f * u) + .17 * np.sin(4 * np.pi * f * u)
-        sound = tone * np.exp(-u * 5) * (.11 if i % 2 == 0 else .035)
-        if i % 4 == 0:
-            sound += .16 * np.sin(2 * np.pi * root / 2 * u) * np.exp(-u * 2)
-        if 20 <= i < 72:
-            sound += .014 * rng.standard_normal(len(u)) * np.exp(-u * 3)
-        track[start:start + len(u)] += sound * np.minimum(1, u * 150)
-    track[-rate:] *= np.linspace(1, 0, rate)
+    def tap(at, freq, gain, decay):
+        start = round(at * rate)
+        u = np.arange(int(rate * .36)) / rate
+        phase = 2 * np.pi * freq * (u + .007 * (1 - np.exp(-u * 105)))
+        body = np.sin(phase) * np.exp(-u / decay)
+        click = (.35 * np.sin(phase * 3.4) + .13 * rng.normal(size=len(u))) * np.exp(-u * 320)
+        track[start:start + len(u)] += gain * (body + click) * np.minimum(1, u * 1600)
+
+    for at in (0, 2.1, 5, 10, 16, 23, 30, 33.5):
+        tap(at, 93, .70, .058)
+        tap(at + .075, 216, .32, .027)
+    for at in (.85, 1.35, 3.7, 4.1, 6.4, 8.25, 13.7, 19, 25.4, 30.5, 31, 36.35):
+        tap(at, 188, .5, .034)
+    for at, duration, count in ((2.2, 1.35, 10), (10.2, 3.35, 12), (16.2, 2.25, 11), (23.2, 2.1, 18)):
+        for i in range(count):
+            tap(at + duration * math.sqrt(i / count), 350 + i * 14, .23, .011)
     with wave.open(str(path), "wb") as out:
         out.setparams((1, 2, rate, 0, "NONE", "NONE"))
         out.writeframes((track * 30000).astype("<i2").tobytes())
