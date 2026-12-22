@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from model import coverage, np, paper, profile, sweep, water
 
-W, H, FPS, SECONDS = 1920, 1080, 24, 44
+W, H, FPS, SECONDS = 1920, 1080, 24, 53
 BG, PANEL, GRID = "#06121e", "#0c2031", "#18354a"
 FG, DIM, AQUA, GOLD, RED = "#f2f8ff", "#9bb9ce", "#56e6d2", "#ffd28b", "#ff806c"
 BLUE = "#4abaff"
@@ -164,10 +164,11 @@ def opening(im, t):
     if t < 2.1:
         for r in (337, 356):
             d.ellipse((cx-r, cy-r, cx+r, cy+r), outline=GRID, width=2)
-        text(1085, 343, "Bidet or paper?", 85, FG, bold=True)
+        text(1085, 343, "Water or Wipe (WoW)", 77, FG, bold=True)
         text(1085, 468, "The skin around the anus", 49)
         text(1085, 535, "has folds.", 49)
         text(1085, 665, "Which reaches deeper?", 54, AQUA, bold=True)
+        text(1085, 737, "Bidet or paper?", 38, DIM)
     orange = "#dc7956"
     r = 107 * scale
     d.ellipse((cx-r, cy-r, cx+r, cy+r), orange)
@@ -202,6 +203,51 @@ def opening(im, t):
         else "Let’s follow a slice from one ridge to the next.")
 
 
+def handheld(t):
+    for i, angle in enumerate((0, 30, 55)):
+        left = 52 + 612 * i
+        color = AQUA if angle == 30 else DIM
+        reach = coverage(water(x, y, angle)[1], length)
+        d.rounded_rectangle((left, 157, left + 586, 896), 18, PANEL, color if angle == 30 else GRID, 3)
+        text(left + 32, 221, f"{angle}°", 62, color, bold=True)
+        text(left + 552, 220, "Best of these three" if angle == 30 else "From vertical", 30, color, "rm", True)
+        cx, cy = left + 212, 358
+        radians = math.radians(angle)
+        vx, vy = math.sin(radians), math.cos(radians)
+        hx, hy = cx + 324 * vx, cy + 324 * vy
+        curve = [(cx + k, cy + 20.4 * (1 - math.cos(k * math.pi / 51))) for k in range(-153, 154)]
+        d.polygon([(cx-153, 293), (cx+153, 293)] + curve[::-1], "#244a65")
+        d.line(curve, "#99bed8", 4)
+        for j in range(10):
+            d.line((cx, cy+35+j*33, cx, cy+49+j*33), "#a67250", 3)
+        for j in range(3):
+            drop = cy + 45 + (t * 115 + j * 99) % (199 if angle == 0 else 290)
+            d.ellipse((cx-7, drop-10, cx+7, drop+10), GOLD)
+        hit = next((h for h in range(246, 0, -1)
+                    if h * vy < 20.4 * (1 - math.cos(h * vx * math.pi / 51))), 0)
+        for j in range(7):
+            h = hit + (j * 34 - t * 175) % (228 - hit)
+            d.line((cx+h*vx, cy+h*vy, cx+(h+19)*vx, cy+(h+19)*vy), BLUE, 6)
+        if hit:
+            ax, ay = cx + hit * vx, cy + hit * vy
+            d.ellipse((ax-9, ay-9, ax+9, ay+9), RED)
+        if angle:
+            d.arc((cx-86, cy-86, cx+86, cy+86), 90-angle, 90, AQUA, 4)
+        d.line((cx+247*vx, cy+247*vy, hx, hy), "#c1dbea", 25)
+        d.line((hx, hy, hx, hy+49), "#63859d", 29)
+        d.rounded_rectangle((hx-42, hy-22, hx+33, hy+38), 16, "#4c7998")
+        for finger in range(4):
+            top = hy - 22 + finger * 15
+            d.rounded_rectangle((hx-9, top, hx+42, top+14), 7, "#a3c7dd", PANEL, 2)
+        d.line((hx-32, hy-6, hx+4, hy-28), "#a3c7dd", 16)
+        if i == 2:
+            text(hx, hy+80, "Hand", 24, DIM, "mm")
+        else:
+            text(hx+58, hy+6, "Hand", 24, DIM)
+        text(left + 293, 781, f"{reach:.0f}% direct reach", 42, color, "mm", True)
+        text(left + 293, 845, ("Hand below runoff", "Hand off the drip line", "Ridge blocks the spray")[i], 31, FG, "mm")
+
+
 def glove_study(elapsed):
     text(88, 213, "Average colony-forming units per wiping glove", 51, FG, bold=True)
     text(88, 291, "The same 32 participants used four layers of toilet paper in both conditions.", 38, DIM)
@@ -226,7 +272,7 @@ def frame(time):
     global d
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    t = time - 5
+    t = time - 5 if time < 32 else time - 14
     if t < 0:
         heading, caption = opening(im, time)
         d.rectangle((0, 0, W, 119), BG)
@@ -246,6 +292,12 @@ def frame(time):
                    if t < 8.7 else "Paper bridges the valley. A vertical spray has a clear path."
                    if t < 11 else "Tilt the spray and the near ridge blocks part of the stream."
                    if t < 14 else "At 55°, paper reaches more of this fold than the spray.")
+    elif time < 32:
+        heading = "Handheld bidet: three angles"
+        handheld(time - 23)
+        caption = ("At 0°, runoff could fall on a hand directly below the fold." if time < 26
+                   else "At 30°, the hand moves aside and the spray still reaches the whole fold."
+                   if time < 29 else "At 55°, reach falls to 51% in this example. Runoff is illustrative.")
     elif t < 25:
         heading = "672 comparisons across six fold depths"
         grid(t - 18)
@@ -270,7 +322,8 @@ def frame(time):
         caption = "A gentle rinse helps lift residue with less rubbing."
     text(54, 69, "Water or wipe?", 52, bold=True)
     text(505, 70, heading, 39, FG)
-    label = "2D MODEL" if time < 30 else "HUMAN STUDY" if time < 37 else "VERDICT"
+    label = ("ILLUSTRATION" if 23 <= time < 32 else "2D MODEL" if time < 39
+             else "HUMAN STUDY" if time < 46 else "VERDICT")
     text(1864, 71, f"WoW   /   {label}", 27, AQUA, "rm", True)
     d.line((54, 118, 1865, 118), GRID, 2)
     text(960, 988, caption, 41, FG, "mm", True)
@@ -281,23 +334,19 @@ def frame(time):
 def soundtrack(path):
     rate = 44100
     track = np.zeros(SECONDS * rate)
-    rng = np.random.default_rng(12)
-    def tap(at, freq, gain, decay):
+    def tap(at, freq, gain):
         start = round(at * rate)
-        u = np.arange(int(rate * .36)) / rate
-        phase = 2 * np.pi * freq * (u + .007 * (1 - np.exp(-u * 105)))
-        body = np.sin(phase) * np.exp(-u / decay)
-        click = (.35 * np.sin(phase * 3.4) + .13 * rng.normal(size=len(u))) * np.exp(-u * 320)
-        track[start:start + len(u)] += gain * (body + click) * np.minimum(1, u * 1600)
+        u = np.arange(int(rate * .65)) / rate
+        phase = 2 * np.pi * freq * u
+        envelope = np.sin(np.minimum(1, u / .035) * np.pi / 2) ** 2
+        envelope *= np.exp(-u / .125) * np.minimum(1, (.65 - u) / .06)
+        track[start:start + len(u)] += gain * envelope * (np.sin(phase) + .12 * np.sin(2 * phase))
 
-    for at in (0, 2.1, 5, 10, 16, 23, 30, 31.4, 37):
-        tap(at, 93, .70, .058)
-        tap(at + .075, 216, .32, .027)
-    for at in (.85, 1.35, 3.7, 4.1, 6.4, 8.25, 13.7, 19, 25.4, 30.55, 37.5, 38, 43.35):
-        tap(at, 188, .5, .034)
-    for at, duration, count in ((2.2, 1.35, 10), (10.2, 3.35, 12), (16.2, 2.25, 11), (23.2, 2.1, 18)):
-        for i in range(count):
-            tap(at + duration * math.sqrt(i / count), 350 + i * 14, .23, .011)
+    for at in (0, 2.1, 5, 10, 16, 23, 32, 39, 46):
+        tap(at, 220, .21)
+        tap(at + .13, 330, .09)
+    for at in (.85, 3.7, 8.25, 13.7, 19, 26, 29, 34.4, 40.4, 46.5, 47, 52.25):
+        tap(at, 293.66, .14)
     with wave.open(str(path), "wb") as out:
         out.setparams((1, 2, rate, 0, "NONE", "NONE"))
         out.writeframes((track * 30000).astype("<i2").tobytes())

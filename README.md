@@ -4,7 +4,7 @@
 
 [![Animated preview: a fold in cross-section, direct reach of paper and spray, and a separate study of microbial transfer](media/preview.webp)](water-or-wipe.mp4?raw=true)
 
-**[Watch the 44-second film with sound](water-or-wipe.mp4?raw=true)** · [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
+**[Watch the 53-second film with sound](water-or-wipe.mp4?raw=true)** · [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
 
 ## The verdict
 
@@ -97,6 +97,7 @@ Hold depth at 0.40 and paper radius at 0.20. The paper reaches about three quart
 | Angle | Water reach | Paper reach | Water minus paper |
 | ---: | ---: | ---: | ---: |
 | 0° | 100.00% | 75.83% | +24.17 pp |
+| 30° | 100.00% | 75.83% | +24.17 pp |
 | 40° | 81.85% | 75.83% | +6.02 pp |
 | 45° | 65.89% | 75.83% | −9.94 pp |
 | 55° | 51.27% | 75.83% | −24.56 pp |
@@ -106,6 +107,20 @@ The first tested angle where paper reaches farther is **45°**. That isn't the a
 ![Six plots showing the decline in direct spray reach as the angle increases, compared with paper at a constant tip radius](media/angle-curves.png)
 
 *Figure 3. Each panel holds the paper radius at 0.20 pitch. The dots represent the 16 tested angles. Deeper grooves start to cast shadows sooner. Connecting lines are visual guides.*
+
+### Why highlight 30° for a handheld bidet?
+
+At **00:23** the film turns the diagram upside down to show a handheld nozzle pointing upward. The blue line shows one representative spray path. The gold drops illustrate runoff falling straight down. The percentages still refer to the **full sweep** across the featured fold, not that one ray.
+
+![Handheld spray at 0, 30 and 55 degrees compared with a vertical drip line](media/handheld.png)
+
+| Angle from vertical | Direct reach at depth 0.40 | Hand position in the illustration |
+| ---: | ---: | --- |
+| 0° | 100% | A grip directly underneath the target could catch runoff. |
+| **30°** | **100%** | The grip is off the drip line without losing direct reach. |
+| 55° | 51% | The grip is clear, but the ridge blocks part of the spray. |
+
+**30° is the best compromise of these three examples**, not a uniquely optimal angle. Other angles can also keep full reach. With a deeper fold of 0.60 pitch, even 30° produces a shadow. The model doesn't track falling material, splashes or the likelihood of hand contamination, and a fixed bidet has no handheld grip.
 
 ## All 672 comparisons
 
@@ -166,7 +181,7 @@ These checks test numerical stability. They do not validate the shape of a human
 
 ## What reached the wiping glove?
 
-At **00:30** the film leaves the simulation. The next numbers come from a [2022 study in the *Journal of Water and Health*](https://pubmed.ncbi.nlm.nih.gov/35100172/).
+At **00:39** the film leaves the simulation. The next numbers come from a [2022 study in the *Journal of Water and Health*](https://pubmed.ncbi.nlm.nih.gov/35100172/).
 
 ![Human study: the average count on the wiping glove was 89.5 percent lower with a rinse before paper](media/study.png)
 
@@ -227,14 +242,14 @@ python render.py
 ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames water-or-wipe.mp4
 ```
 
-Expected film: **1920 × 1080, 24 fps, 1,056 frames, 44 seconds**, H.264 video and AAC audio. Images and tactile sounds are generated locally. No external footage or audio is needed to rebuild it.
+Expected film: **1920 × 1080, 24 fps, 1,272 frames, 53 seconds**, H.264 video and AAC audio. Images and soft audio cues are generated locally. No external footage or audio is needed to rebuild it.
 
 | File | Purpose |
 | --- | --- |
 | [model.py](model.py) | Profile, contact test, ray visibility, arc-length weighting and grid |
 | [coverage.csv](coverage.csv) | One row per depth, radius and angle; final columns are percentages, not fractions |
 | [figures.py](figures.py) | Resolution runs, angle summaries, plots, film stills and animated preview |
-| [render.py](render.py) | Original animation, human-study chart, synthesized taps and MP4 export |
+| [render.py](render.py) | Original animation, handheld illustration, human-study chart, soft tones and MP4 export |
 | [data/glove-study.csv](data/glove-study.csv) | Published aggregate values with the PubMed identifier; no personal data |
 | [test_model.py](test_model.py) and [test_results.py](test_results.py) | Numerical and publication checks |
 | [index.html](index.html) | Standalone, offline reading version of the hygiene comparison |

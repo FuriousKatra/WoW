@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from model import np, sweep
-from render import AQUA, BG, DIM, FG, GOLD, GRID, font, frame
+from render import AQUA, BG, DIM, FG, GOLD, GRID, SECONDS, font, frame
 
 
 def sensitivity(rows):
@@ -68,9 +68,9 @@ if __name__ == "__main__":
     sensitivity(base)
     convergence(base)
     curves(base)
-    for name, t in [("slice", 6), ("vertical", 15), ("angled", 21), ("grid", 27), ("study", 34)]:
+    for name, t in [("slice", 6), ("vertical", 15), ("angled", 21), ("handheld", 27), ("grid", 36), ("study", 43)]:
         frame(t).resize((1440, 810), Image.Resampling.LANCZOS).save(f"media/{name}.png")
     frames = [frame(t).resize((800, 450), Image.Resampling.LANCZOS)
-              for t in np.arange(0, 44, .25)]
+              for t in np.arange(0, SECONDS, .25)]
     frames[0].save("media/preview.webp", save_all=True, append_images=frames[1:],
                    duration=125, loop=0, quality=78, method=3)
