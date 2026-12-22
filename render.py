@@ -1,3 +1,4 @@
+import csv
 import math
 import subprocess
 import tempfile
@@ -9,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from model import coverage, np, paper, profile, sweep, water
 
-W, H, FPS, SECONDS = 1920, 1080, 24, 37
+W, H, FPS, SECONDS = 1920, 1080, 24, 44
 BG, PANEL, GRID = "#06121e", "#0c2031", "#18354a"
 FG, DIM, AQUA, GOLD, RED = "#f2f8ff", "#9bb9ce", "#56e6d2", "#ffd28b", "#ff806c"
 BLUE = "#4abaff"
@@ -17,6 +18,10 @@ x, y, length = profile(.4)
 env, touch = paper(y, .2)
 rows = np.array(list(sweep()))
 delta = rows[:, 4] - rows[:, 3]
+with Path(__file__).with_name("data").joinpath("glove-study.csv").open() as f:
+    study = list(csv.DictReader(f))
+means = [float(row["mean_cfu_per_glove"]) for row in study]
+reduction = 100 * (1 - means[1] / means[0])
 
 
 @lru_cache(None)
@@ -197,6 +202,26 @@ def opening(im, t):
         else "Let’s follow a slice from one ridge to the next.")
 
 
+def glove_study(elapsed):
+    text(88, 213, "Average colony-forming units per wiping glove", 51, FG, bold=True)
+    text(88, 291, "The same 32 participants used four layers of toilet paper in both conditions.", 38, DIM)
+    for i, (row, value, color) in enumerate(zip(study, means, (GOLD, AQUA))):
+        top = 397 + 192 * i
+        text(90, top, row["condition"], 42, FG, bold=True)
+        text(1110, top, f"{value:,.1f}", 42, color, "rm", True)
+        d.rectangle((90, top+47, 1110, top+106), GRID)
+        width = 1020 * value / means[0] * ease((elapsed - i * .55) / .8)
+        if width > 0:
+            d.rectangle((90, top+47, 90+width, top+106), color)
+    if elapsed >= 1.4:
+        text(1505, 474, f"{reduction:.1f}%", 150, AQUA, "mm", True)
+        text(1505, 604, "lower mean count", 48, FG, "mm", True)
+        text(1505, 671, "after rinsing first", 44, DIM, "mm")
+    d.line((90, 790, 1830, 790), GRID, 3)
+    text(90, 853, "Journal of Water and Health  /  2022", 34, DIM)
+    text(1830, 853, f"PMID  {study[0]['pmid']}", 34, DIM, "rm")
+
+
 def frame(time):
     global d
     im = Image.new("RGB", (W, H), BG)
@@ -225,24 +250,28 @@ def frame(time):
         heading = "672 comparisons across six fold depths"
         grid(t - 18)
         caption = "These counts depend on the settings we chose. They are not real-world odds."
+    elif t < 32:
+        heading = "What reached the wiping glove?"
+        glove_study(t - 25)
+        caption = "Researchers measured microbes on gloves, not residue left on skin."
     else:
-        heading = "Overall winner: bidet, then pat dry"
+        heading = "Everyday winner: bidet, then pat dry"
         mesh(t)
         text(1022, 237, "Best for everyday cleaning", 39, DIM)
         text(1022, 341, "Bidet first.", 91, AQUA, bold=True)
-        if t >= 25.5:
+        if t >= 32.5:
             text(1022, 447, "Pat dry with paper.", 76, GOLD, bold=True)
-        if t >= 26:
+        if t >= 33:
             text(1022, 563, "Then wash your hands with soap.", 43, bold=True)
         d.line((1022, 636, 1840, 636), GRID, 3)
         text(1022, 703, "The model measures direct reach only.", 39)
         text(1022, 767, "It skips runoff, skin motion, friction", 38, DIM)
         text(1022, 820, "and how strongly residue sticks.", 38, DIM)
-        caption = ("A gentle rinse helps lift residue with less rubbing." if t < 28.5
-                   else "The model alone can’t tell us which routine prevents more infections.")
+        caption = "A gentle rinse helps lift residue with less rubbing."
     text(54, 69, "Water or wipe?", 52, bold=True)
     text(505, 70, heading, 39, FG)
-    text(1864, 71, "WoW   /   2D MODEL", 27, AQUA, "rm", True)
+    label = "2D MODEL" if time < 30 else "HUMAN STUDY" if time < 37 else "VERDICT"
+    text(1864, 71, f"WoW   /   {label}", 27, AQUA, "rm", True)
     d.line((54, 118, 1865, 118), GRID, 2)
     text(960, 988, caption, 41, FG, "mm", True)
     d.rectangle((0, 1073, W * time / SECONDS, H), AQUA)
@@ -261,10 +290,10 @@ def soundtrack(path):
         click = (.35 * np.sin(phase * 3.4) + .13 * rng.normal(size=len(u))) * np.exp(-u * 320)
         track[start:start + len(u)] += gain * (body + click) * np.minimum(1, u * 1600)
 
-    for at in (0, 2.1, 5, 10, 16, 23, 30, 33.5):
+    for at in (0, 2.1, 5, 10, 16, 23, 30, 31.4, 37):
         tap(at, 93, .70, .058)
         tap(at + .075, 216, .32, .027)
-    for at in (.85, 1.35, 3.7, 4.1, 6.4, 8.25, 13.7, 19, 25.4, 30.5, 31, 36.35):
+    for at in (.85, 1.35, 3.7, 4.1, 6.4, 8.25, 13.7, 19, 25.4, 30.55, 37.5, 38, 43.35):
         tap(at, 188, .5, .034)
     for at, duration, count in ((2.2, 1.35, 10), (10.2, 3.35, 12), (16.2, 2.25, 11), (23.2, 2.1, 18)):
         for i in range(count):
