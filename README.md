@@ -2,9 +2,9 @@
 
 **A bidet rinse or dry toilet paper after a bowel movement?** We compared how each reaches into a fold, then checked what researchers actually found on the hand doing the wiping.
 
-[![Animated preview: a fold in cross-section, direct reach of paper and spray, and a separate study of microbial transfer](media/preview.webp)](water-or-wipe.mp4?raw=true)
+[![WoW — Water or Wipe? The orange radial fold illustration from the opening scene](media/cover.png)](water-or-wipe.mp4?raw=true)
 
-**[Watch the 53-second film with sound](water-or-wipe.mp4?raw=true)** · [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
+**[Watch the 53-second film with sound](water-or-wipe.mp4?raw=true)** · [Animated preview](media/preview.webp) · [Offline report](index.html) · [672 comparisons](coverage.csv) · [Study data](data/glove-study.csv) · [Reproduce the results](#reproduce-the-results)
 
 ## The verdict
 

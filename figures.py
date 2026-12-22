@@ -7,6 +7,16 @@ from model import np, sweep
 from render import AQUA, BG, DIM, FG, GOLD, GRID, SECONDS, font, frame
 
 
+def cover():
+    symbol = frame(.75).crop((250, 136, 1010, 896))
+    im = Image.new("RGB", (1280, 640), BG)
+    im.paste(symbol.resize((540, 540), Image.Resampling.LANCZOS), (42, 50))
+    draw = ImageDraw.Draw(im)
+    draw.text((636, 265), "WoW", FG, font=font(178, True), anchor="lm")
+    draw.text((641, 415), "Water or Wipe?", AQUA, font=font(72, True), anchor="lm")
+    im.save("media/cover.png")
+
+
 def sensitivity(rows):
     _, _, angle, paper, water = rows.T
     with open("data/angle-bands.csv", "w", newline="") as f:
@@ -64,6 +74,7 @@ def curves(rows):
 
 if __name__ == "__main__":
     Path("media").mkdir(exist_ok=True)
+    cover()
     base = np.array(list(sweep()))
     sensitivity(base)
     convergence(base)
